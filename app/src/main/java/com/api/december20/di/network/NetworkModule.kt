@@ -1,5 +1,6 @@
 package com.api.december20.di.network
 
+import com.api.december20.BuildConfig
 import com.api.december20.data.remote.ApiEndPoint
 import com.google.gson.GsonBuilder
 import com.google.gson.Strictness
@@ -22,7 +23,13 @@ class NetworkModule {
     @Provides
     @Singleton
     fun provideInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        return HttpLoggingInterceptor().apply {
+            level= if (BuildConfig.DEBUG){
+                HttpLoggingInterceptor.Level.BODY
+            }else{
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
     }
 
     @Provides
@@ -40,7 +47,7 @@ class NetworkModule {
     @Singleton
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://rickandmortyapi.com/api/")
+            .baseUrl(BuildConfig.BASE_URL)
             .addConverterFactory(
                 GsonConverterFactory.create(
                     GsonBuilder().setStrictness(Strictness.LENIENT).create()
